@@ -4,11 +4,24 @@ bool Engine::running = true;
 double Engine::deltaTime = 0;
 int Engine::fps = 60;
 
+static void calcLetterbox(int windowW, int windowH, int gameW, int gameH,
+                           int& outX, int& outY, int& outW, int& outH)
+{
+    float scaleX = (float)windowW / gameW;
+    float scaleY = (float)windowH / gameH;
+    float scale  = std::min(scaleX, scaleY);
+
+    outW = (int)(gameW * scale);
+    outH = (int)(gameH * scale);
+    outX = (windowW - outW) / 2;
+    outY = (windowH - outH) / 2;
+}
+
 void Engine::init()
 {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0)
     {
-        std::cerr << "SDL_Init error: " << SDL_GetError() << "\n";
+        fatal("SDL_Init error: %s", SDL_GetError());
         return;
     }
 
@@ -19,41 +32,60 @@ void Engine::init()
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
     if (!VideoBackend::initBackend() || !AudioBackend::initBackend())
-    {
         return;
-    }
 
     log("Engine: Jonk engine started successfully");
 
-    error("Engine: Probando wi");
-
     SDL_Event event;
-
-    Uint64 last = 0;
+    Uint64 last = SDL_GetPerformanceCounter();
 
     while (Engine::running)
     {
         Uint64 now = SDL_GetPerformanceCounter();
-        Engine::deltaTime = (float)(now - last) / SDL_GetPerformanceFrequency();
+        Engine::deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();
+
+        InputBackend::beginFrame();
 
         while (SDL_PollEvent(&event))
         {
+            InputBackend::processEvent(event);
             if (event.type == SDL_QUIT)
                 Engine::running = false;
         }
 
+        int winW, winH;
+        SDL_GetWindowSize(VideoBackend::window, &winW, &winH);
+
+        int vpX, vpY, vpW, vpH;
+        calcLetterbox(winW, winH, 320, 180, vpX, vpY, vpW, vpH);
+
+        glDisable(GL_SCISSOR_TEST);
+        glViewport(0, 0, winW, winH);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(vpX, vpY, vpW, vpH);
+        glViewport(vpX, vpY, vpW, vpH);
+
         VideoBackend::clear();
+
+        glDisable(GL_SCISSOR_TEST);
 
         VideoBackend::render();
 
-        last = now;
+        // FPS cap
+        Uint64 frameEnd = SDL_GetPerformanceCounter();
+        double frameTime = (double)(frameEnd - now) / SDL_GetPerformanceFrequency();
+        double target = 1.0 / Engine::fps;
+        if (frameTime < target)
+            SDL_Delay((Uint32)((target - frameTime) * 1000));
 
-        SDL_Delay(static_cast<Uint32>(1000 / Engine::fps));
+        last = now;
     }
 
+    log("Engine: Shutting down");
     VideoBackend::closeBackend();
     AudioBackend::closeBackend();
     SDL_Quit();
-
-    log("Engine: Shutting down");
 }

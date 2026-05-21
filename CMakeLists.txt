@@ -21,3 +21,7 @@ target_link_libraries(JonkEngine PRIVATE
     ${SDL2_LIBRARIES}
     OpenAL::OpenAL
 )
+
+if(WIN32)
+    target_link_libraries(JonkEngine dbghelp)
+endif()

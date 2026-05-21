@@ -1,7 +1,7 @@
 #pragma once
 
 #include <iostream>
-#include "SDL2/SDL.h"
+#include <SDL2/SDL.h>
 #include <ctime>
 #include <cstdarg>
 #include <cstdio>
@@ -12,7 +12,14 @@
 #define ANSI_RED    "\033[91m"
 #define ANSI_GRAY   "\033[90m"
 
-void log(const char* fmt, ...);
-void warn(const char* fmt, ...);
-void error(const char* fmt, ...);
-void fatal(const char *fmt, ...);
+void initLogger();
+
+void _log  (const char* file, int line, const char* func, const char* fmt, ...);
+void _warn (const char* file, int line, const char* func, const char* fmt, ...);
+void _error(const char* file, int line, const char* func, const char* fmt, ...);
+void _fatal(const char* file, int line, const char* func, const char* fmt, ...);
+
+#define log(fmt, ...)   _log  (__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define warn(fmt, ...)  _warn (__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define error(fmt, ...) _error(__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define fatal(fmt, ...) _fatal(__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)

@@ -1,6 +1,7 @@
 #pragma once 
 #include "game/backend/VideoBackend.hpp"
 #include "game/backend/AudioBackend.hpp"
+#include "game/backend/InputBackend.hpp"
 
 class Engine
 {
