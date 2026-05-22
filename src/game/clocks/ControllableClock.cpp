@@ -1,4 +1,5 @@
 #include "game/clocks/ControllableClock.hpp"
+#include "game/utils/Logger.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -72,7 +73,7 @@ void ControllableClock::addTimingPoint(TimingPoint tp)
 const TimingPoint &ControllableClock::getCurrentTimingPoint() const
 {
     if (timingPoints.empty())
-        throw std::runtime_error("ControllableClock: no timing points added");
+        fatal("ControllableClock: no timing points added");
 
     const TimingPoint *current = &timingPoints[0];
     for (const auto &tp : timingPoints)
