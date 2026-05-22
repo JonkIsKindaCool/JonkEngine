@@ -3,13 +3,14 @@
 bool Engine::running = true;
 double Engine::deltaTime = 0;
 int Engine::fps = 60;
+std::unique_ptr<Scene> Engine::scene = nullptr;
 
 static void calcLetterbox(int windowW, int windowH, int gameW, int gameH,
-                           int& outX, int& outY, int& outW, int& outH)
+                          int &outX, int &outY, int &outW, int &outH)
 {
     float scaleX = (float)windowW / gameW;
     float scaleY = (float)windowH / gameH;
-    float scale  = std::min(scaleX, scaleY);
+    float scale = std::min(scaleX, scaleY);
 
     outW = (int)(gameW * scale);
     outH = (int)(gameH * scale);
@@ -35,6 +36,9 @@ void Engine::init()
         return;
 
     log("Engine: Jonk engine started successfully");
+
+    Engine::scene = std::make_unique<TitleScene>();
+    Engine::scene->create();
 
     SDL_Event event;
     Uint64 last = SDL_GetPerformanceCounter();
@@ -71,6 +75,9 @@ void Engine::init()
         VideoBackend::clear();
 
         glDisable(GL_SCISSOR_TEST);
+
+        Engine::scene->update(Engine::deltaTime);
+        Engine::scene->render();
 
         VideoBackend::render();
 
