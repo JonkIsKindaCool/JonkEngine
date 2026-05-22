@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 project(JonkEngine)
 
 find_package(SDL2  REQUIRED)
+find_package(glm CONFIG REQUIRED)
 find_package(OpenAL REQUIRED)
 
 add_library(glad STATIC glad/src/glad.c)
@@ -20,6 +21,7 @@ target_link_libraries(JonkEngine PRIVATE
     glad
     ${SDL2_LIBRARIES}
     OpenAL::OpenAL
+    glm::glm
 )
 
 if(WIN32)

@@ -13,7 +13,7 @@ bool VideoBackend::initBackend()
 
     if (!VideoBackend::window)
     {
-        error("Video Backend: Error creating the window %s", SDL_GetError());
+        fatal("[Video Backend] Error creating the window %s", SDL_GetError());
         SDL_Quit();
         return false;
     }
@@ -21,9 +21,9 @@ bool VideoBackend::initBackend()
     VideoBackend::context = SDL_GL_CreateContext(VideoBackend::window);
     if (!VideoBackend::context)
     {
-        error("Video Backend: Error creating the gl context %s", SDL_GetError());
         SDL_DestroyWindow(VideoBackend::window);
         SDL_Quit();
+        fatal("Video Backend: Error creating the gl context %s", SDL_GetError());
         return false;
     }
 
@@ -31,15 +31,15 @@ bool VideoBackend::initBackend()
 
     if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
     {
-        error("Video Backend: Error initializing GLAD");
         SDL_GL_DeleteContext(VideoBackend::context);
         SDL_DestroyWindow(VideoBackend::window);
         SDL_Quit();
+        fatal("Video Backend: Error initializing GLAD");
         return false;
     }
 
-    log("Video Backend: Using OpenGL %s", glGetString(GL_VERSION));
-    log("Video Backend: GPU %s", glGetString(GL_RENDERER));
+    log("[Video Backend] Using OpenGL %s", glGetString(GL_VERSION));
+    log("[Video Backend] GPU %s", glGetString(GL_RENDERER));
 
     return true;
 }
@@ -49,7 +49,7 @@ void VideoBackend::closeBackend()
     SDL_GL_DeleteContext(VideoBackend::context);
     SDL_DestroyWindow(VideoBackend::window);
 
-    log("Video Backend: Closing");
+    log("[Video Backend] Closing");
 }
 
 void VideoBackend::clear()

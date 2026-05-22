@@ -73,7 +73,7 @@ void ControllableClock::addTimingPoint(TimingPoint tp)
 const TimingPoint &ControllableClock::getCurrentTimingPoint() const
 {
     if (timingPoints.empty())
-        fatal("ControllableClock: no timing points added");
+        fatal("[ControllableClock] no timing points added");
 
     const TimingPoint *current = &timingPoints[0];
     for (const auto &tp : timingPoints)

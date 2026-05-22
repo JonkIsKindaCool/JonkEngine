@@ -22,7 +22,7 @@ void Engine::init()
 {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0)
     {
-        fatal("SDL_Init error: %s", SDL_GetError());
+        fatal("[Engine] SDL Init Error: %s", SDL_GetError());
         return;
     }
 
@@ -35,7 +35,7 @@ void Engine::init()
     if (!VideoBackend::initBackend() || !AudioBackend::initBackend())
         return;
 
-    log("Engine: Jonk engine started successfully");
+    log("[Engine] Jonk engine started successfully");
 
     Engine::scene = std::make_unique<TitleScene>();
     Engine::scene->create();
@@ -91,7 +91,7 @@ void Engine::init()
         last = now;
     }
 
-    log("Engine: Shutting down");
+    log("[Engine] Shutting down");
     VideoBackend::closeBackend();
     AudioBackend::closeBackend();
     SDL_Quit();
