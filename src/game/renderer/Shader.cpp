@@ -147,7 +147,7 @@ bool Shader::CheckCompileErrors(uint32_t shader, GLenum type)
         char info[1024];
         glGetShaderInfoLog(shader, sizeof(info), nullptr, info);
         const char *typeName = (type == GL_VERTEX_SHADER) ? "VERTEX" : "FRAGMENT";
-        fatal("[Shader] Compiling error (%s):\n%s", typeName, info);
+        FATAL("[Shader] Compiling error (%s):\n%s", typeName, info);
     }
     return static_cast<bool>(success);
 }
@@ -160,7 +160,7 @@ bool Shader::CheckLinkErrors(uint32_t program)
     {
         char log[1024];
         glGetProgramInfoLog(program, sizeof(log), nullptr, log);
-        fatal("[Shader] Linking Error %s", log);
+        FATAL("[Shader] Linking Error %s", log);
     }
     return static_cast<bool>(success);
 }
@@ -170,7 +170,7 @@ std::string Shader::ReadFile(const std::string &filepath)
     std::ifstream file(filepath, std::ios::in | std::ios::binary);
     if (!file)
     {
-        fatal("[Shader] Couldn't open file %s", filepath.c_str());
+        FATAL("[Shader] Couldn't open file %s", filepath.c_str());
         return {};
     }
     std::ostringstream ss;
@@ -187,7 +187,7 @@ int Shader::GetUniformLocation(const std::string &name)
     int location = glGetUniformLocation(m_RendererID, name.c_str());
     if (location == -1)
     {
-        fatal("[Shader] Uniform not found %s", name.c_str());
+        FATAL("[Shader] Uniform not found %s", name.c_str());
     }
 
     m_UniformCache[name] = location;

@@ -19,7 +19,7 @@ void _warn (const char* file, int line, const char* func, const char* fmt, ...);
 void _error(const char* file, int line, const char* func, const char* fmt, ...);
 void _fatal(const char* file, int line, const char* func, const char* fmt, ...);
 
-#define log(fmt, ...)   _log  (__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
-#define warn(fmt, ...)  _warn (__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
-#define error(fmt, ...) _error(__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
-#define fatal(fmt, ...) _fatal(__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define LOG(fmt, ...)   _log  (__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define WARN(fmt, ...)  _warn (__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define ERROR(fmt, ...) _error(__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)
+#define FATAL(fmt, ...) _fatal(__FILE__, __LINE__, __func__, fmt, ##__VA_ARGS__)

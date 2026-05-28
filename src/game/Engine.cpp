@@ -22,7 +22,7 @@ void Engine::init()
 {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0)
     {
-        fatal("[Engine] SDL Init Error: %s", SDL_GetError());
+        FATAL("[Engine] SDL Init Error: %s", SDL_GetError());
         return;
     }
 
@@ -35,7 +35,7 @@ void Engine::init()
     if (!VideoBackend::initBackend() || !AudioBackend::initBackend())
         return;
 
-    log("[Engine] Jonk engine started successfully");
+    LOG("[Engine] Jonk engine started successfully");
 
     Engine::scene = std::make_unique<TitleScene>();
     Engine::scene->create();
@@ -81,7 +81,6 @@ void Engine::init()
 
         VideoBackend::render();
 
-        // FPS cap
         Uint64 frameEnd = SDL_GetPerformanceCounter();
         double frameTime = (double)(frameEnd - now) / SDL_GetPerformanceFrequency();
         double target = 1.0 / Engine::fps;
@@ -91,7 +90,7 @@ void Engine::init()
         last = now;
     }
 
-    log("[Engine] Shutting down");
+    LOG("[Engine] Shutting down");
     VideoBackend::closeBackend();
     AudioBackend::closeBackend();
     SDL_Quit();

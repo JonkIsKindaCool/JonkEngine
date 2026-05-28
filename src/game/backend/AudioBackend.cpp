@@ -3,43 +3,114 @@
 ALCdevice *AudioBackend::device = nullptr;
 ALCcontext *AudioBackend::context = nullptr;
 
+ALint AudioBackend::maxSources = 0;
+ALint AudioBackend::maxAuxSends = 0;
+bool AudioBackend::efxSupported = false;
+
+const ALCchar *AudioBackend::deviceName = nullptr;
+const ALCchar *AudioBackend::alVersion = nullptr;
+const ALCchar *AudioBackend::alRenderer = nullptr;
+const ALCchar *AudioBackend::alVendor = nullptr;
+
+float AudioBackend::listenerGain = 1.0f;
+
 bool AudioBackend::initBackend()
 {
-    AudioBackend::device = alcOpenDevice(nullptr);
-    AudioBackend::context = nullptr;
-
-    if (!AudioBackend::device)
+    device = alcOpenDevice(nullptr);
+    if (!device)
     {
-        fatal("[Audio Backend] Couldn't find an audio device");
+        FATAL("[AudioBackend] No audio device found");
         return false;
+    }
+
+    context = alcCreateContext(device, nullptr);
+    if (!context || !alcMakeContextCurrent(context))
+    {
+        FATAL("[AudioBackend] Failed to create/activate context");
+        alcCloseDevice(device);
+        return false;
+    }
+
+    deviceName = alcGetString(device, ALC_DEVICE_SPECIFIER);
+    alVersion = alGetString(AL_VERSION);
+    alRenderer = alGetString(AL_RENDERER);
+    alVendor = alGetString(AL_VENDOR);
+
+    LOG("[AudioBackend] OpenAL  : %s", alVersion);
+    LOG("[AudioBackend] Device  : %s", deviceName);
+    LOG("[AudioBackend] Renderer: %s", alRenderer);
+    LOG("[AudioBackend] Vendor  : %s", alVendor);
+
+    alcGetIntegerv(device, ALC_MONO_SOURCES, 1, &maxSources);
+    LOG("[AudioBackend] Max sources: %i", maxSources);
+
+    efxSupported = alcIsExtensionPresent(device, "ALC_EXT_EFX");
+    if (efxSupported)
+    {
+        alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &maxAuxSends);
+        LOG("[AudioBackend] EFX supported, aux sends: %i", maxAuxSends);
     }
     else
     {
-        AudioBackend::context = alcCreateContext(AudioBackend::device, nullptr);
-        if (!AudioBackend::context || !alcMakeContextCurrent(AudioBackend::context))
-        {
-            fatal("[Audio Backend] couldn't create/activate the context");
-            return false;
-        }
-        else
-        {
-            log("[Audio Backend] OpenAL %s", alGetString(AL_VERSION));
-            log("[Audio Backend] Device %s", alcGetString(AudioBackend::device, ALC_DEVICE_SPECIFIER));
-        }
+        WARN("[AudioBackend] EFX not available");
     }
 
+    alListenerf(AL_GAIN, 1.0f);
+    alListener3f(AL_POSITION, 0.0f, 0.0f, 0.0f);
+    alListener3f(AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+    float orientation[] = {0.0f, 0.0f, -1.0f,
+                           0.0f, 1.0f, 0.0f};
+    alListenerfv(AL_ORIENTATION, orientation);
+
+    checkError("initBackend");
     return true;
 }
 
 void AudioBackend::closeBackend()
 {
-    if (AudioBackend::context)
+    LOG("[AudioBackend] Shutting down...");
+    if (context)
     {
         alcMakeContextCurrent(nullptr);
-        alcDestroyContext(AudioBackend::context);
+        alcDestroyContext(context);
     }
-    if (AudioBackend::device)
-        alcCloseDevice(AudioBackend::device);
+    if (device)
+        alcCloseDevice(device);
+}
 
-    log("[Audio Backend] Closing");
+void AudioBackend::setListenerGain(float gain)
+{
+    listenerGain = gain;
+    alListenerf(AL_GAIN, gain);
+}
+
+void AudioBackend::setListenerPosition(float x, float y, float z)
+{
+    alListener3f(AL_POSITION, x, y, z);
+}
+
+void AudioBackend::setListenerVelocity(float x, float y, float z)
+{
+    alListener3f(AL_VELOCITY, x, y, z);
+}
+
+void AudioBackend::setListenerOrientation(float *atAndUp)
+{
+    alListenerfv(AL_ORIENTATION, atAndUp);
+}
+
+bool AudioBackend::checkError(const char *ctx)
+{
+    ALenum err = alGetError();
+    if (err != AL_NO_ERROR)
+    {
+        ERROR("[AudioBackend] Error in '%s': 0x%x", ctx, err);
+        return false;
+    }
+    return true;
+}
+
+bool AudioBackend::isEFXSupported()
+{
+    return efxSupported;
 }
