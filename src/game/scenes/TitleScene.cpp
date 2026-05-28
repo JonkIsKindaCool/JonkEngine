@@ -1,24 +1,34 @@
 #include "game/scenes/TitleScene.hpp"
-#include "game/graphics/RectangleMesh.hpp"
+
+#include "game/graphics/FrameMesh.hpp"
 #include "game/graphics/Texture.hpp"
+#include "game/renderer/Renderer2D.hpp"
+
+#include <memory>
+
+static std::unique_ptr<Texture> trollTexture;
 
 TitleScene::TitleScene() {}
-
 TitleScene::~TitleScene() {}
 
 void TitleScene::create()
 {
-    LOG("No se w");
-
-    std::unique_ptr<RectangleMesh> rec = std::make_unique<RectangleMesh>(0, 0, 0, 50, 50, glm::vec4(1, 1, 1, 0), 0);
-    for (auto &&i : rec->getVertices())
-    {
-        LOG("[TitleScene] Vertex position x:%f, y:%f, z:%f", i->position.x, i->position.y, i->position.z);
-    }
-
-    std::unique_ptr<Texture> tex = std::make_unique<Texture>("troll.png", true);
-    LOG("[TitleScene] loaded troll image width:%i, height:%i", tex->width, tex->height);
+    trollTexture = std::make_unique<Texture>("troll.png", true);
 }
 
-void TitleScene::update(double dt) {};
-void TitleScene::render() {};
+void TitleScene::update(double dt){}
+
+void TitleScene::render()
+{
+    FrameMesh mesh(
+        300.0f,
+        200.0f,
+        246.0f,
+        204.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        1.0f);
+
+    Renderer2D::drawMesh(mesh, trollTexture.get());
+}

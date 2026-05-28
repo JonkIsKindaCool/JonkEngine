@@ -1,35 +1,34 @@
 #include "game/graphics/RectangleMesh.hpp"
 
-RectangleMesh::RectangleMesh(float x, float y, float z,
-                                     float width, float height, glm::vec4 color,
-                                     float tilingFactor)
+RectangleMesh::RectangleMesh(
+    float x,
+    float y,
+    float z,
+    float width,
+    float height,
+    glm::vec4 color,
+    const SpriteFrame& frame,
+    float tilingFactor)
 {
-    vertices.reserve(4);
+    m_Vertices = {
+        { { x,         y,          z }, color, { frame.min.x, frame.min.y }, 0.0f, tilingFactor },
+        { { x + width, y,          z }, color, { frame.max.x, frame.min.y }, 0.0f, tilingFactor },
+        { { x + width, y + height, z }, color, { frame.max.x, frame.max.y }, 0.0f, tilingFactor },
+        { { x,         y + height, z }, color, { frame.min.x, frame.max.y }, 0.0f, tilingFactor },
+    };
 
-    vertices.push_back(std::make_unique<Vertex2D>(
-        glm::vec3(x, y, z), color,
-        glm::vec2(0.0f, 0.0f), 0, tilingFactor));
-
-    vertices.push_back(std::make_unique<Vertex2D>(
-        glm::vec3(x + width, y, z), color,
-        glm::vec2(1.0f, 0.0f), 0, tilingFactor));
-
-    vertices.push_back(std::make_unique<Vertex2D>(
-        glm::vec3(x + width, y + height, z), color,
-        glm::vec2(1.0f, 1.0f), 0, tilingFactor));
-
-    vertices.push_back(std::make_unique<Vertex2D>(
-        glm::vec3(x, y + height, z), color,
-        glm::vec2(0.0f, 1.0f), 0, tilingFactor));
+    m_Indices = {
+        0, 1, 2,
+        2, 3, 0
+    };
 }
 
-RectangleMesh::~RectangleMesh()
+const std::vector<Vertex2D>& RectangleMesh::getVertices() const
 {
-    vertices.clear();
+    return m_Vertices;
 }
 
-const std::vector<std::unique_ptr<Vertex2D>> &
-RectangleMesh::getVertices() const
+const std::vector<uint32_t>& RectangleMesh::getIndices() const
 {
-    return vertices;
+    return m_Indices;
 }

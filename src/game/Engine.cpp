@@ -1,9 +1,11 @@
+#include "game/renderer/Renderer2D.hpp"
 #include "game/Engine.hpp"
 
 bool Engine::running = true;
 double Engine::deltaTime = 0;
 int Engine::fps = 60;
 std::unique_ptr<Scene> Engine::scene = nullptr;
+std::unique_ptr<Camera2D> Engine::projection = nullptr;
 
 static void calcLetterbox(int windowW, int windowH, int gameW, int gameH,
                           int &outX, int &outY, int &outW, int &outH)
@@ -32,8 +34,12 @@ void Engine::init()
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
+    Engine::projection = std::make_unique<Camera2D>(0.0f, 1280.f, 0.0f, 720.0f);
+
     if (!VideoBackend::initBackend() || !AudioBackend::initBackend())
         return;
+
+    Renderer2D::init();
 
     LOG("[Engine] Jonk engine started successfully");
 
@@ -76,8 +82,12 @@ void Engine::init()
 
         glDisable(GL_SCISSOR_TEST);
 
+        Renderer2D::begin(Engine::projection->getViewProjection());
+
         Engine::scene->update(Engine::deltaTime);
         Engine::scene->render();
+
+        Renderer2D::flush();
 
         VideoBackend::render();
 
@@ -93,5 +103,6 @@ void Engine::init()
     LOG("[Engine] Shutting down");
     VideoBackend::closeBackend();
     AudioBackend::closeBackend();
+    Renderer2D::shutdown();
     SDL_Quit();
 }
